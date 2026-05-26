@@ -56,7 +56,7 @@ def student_dashboard():
         if log.get('is_present'):
             stats_map[sid]['attended'] += 1
 
-    cols = st.columns(2)
+    cols = st.columns(2,gap='medium')
     for i, sub_node in enumerate(subjects):
         sub = sub_node['subjects']
         sid = sub['subject_id']

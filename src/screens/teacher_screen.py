@@ -232,24 +232,13 @@ def teacher_tab_attendance_records():
             "is_present": bool(r.get('is_present', False))
         })
 
-        df = pd.DataFrame(data)
+    df = pd.DataFrame(data)
+    summary = (df.groupby(['ts_group', 'Time', 'Subject', 'Subject Code']).agg(Present_Count=('is_present', 'sum'),Total_Count=('is_present', 'count')).reset_index())
 
-        summary = (df.groupby(['ts_group', 'Time', 'Subject', 'Subject Code'])
-            .agg(
-                Present_Count=('is_present', 'sum'),
-                Total_Count=('is_present', 'count')
-            )
-            .reset_index()
-        )
+    summary['Attendance Status'] = ("✅ " + summary['Present_Count'].astype(str) + " / "+ summary['Total_Count'].astype(str) + " Students")
 
-        summary['Attendance Status'] = (
-            "✅ " + summary['Present_Count'].astype(str) + " / "
-            + summary['Total_Count'].astype(str) + " Students"
-        )
-
-        display_df = summary.sort_values(by='ts_group', ascending=False)[['Time', 'Subject', 'Subject Code', 'Attendance Stats']]
-
-        st.dataframe(display_df, width='stretch', hide_index=True)
+    display_df = summary.sort_values(by='ts_group', ascending=False)[['Time', 'Subject', 'Subject Code', 'Attendance Status']]
+    st.dataframe(display_df, width='stretch', hide_index=True)
 
 
 def login_teacher(username, password):
